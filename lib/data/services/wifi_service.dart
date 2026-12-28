@@ -65,9 +65,17 @@ class WifiService {
           final wlanConfig = device['InternetGatewayDevice']?['LANDevice']?['1']
               ?['WLANConfiguration']?['1'];
           ssid = wlanConfig?['SSID']?['_value'] ?? 'Tidak dapat diambil';
-          wifiPassword = wlanConfig?['PreSharedKey']?['1']?['KeyPassphrase']
-                  ?['_value'] ??
-              'Tidak dapat diambil';
+          // Sebagian modem (mis. Totolink N355RT) melaporkan
+          // PreSharedKey.1.KeyPassphrase kosong sesudah password diganti
+          // lewat TR-069; password aktifnya ada di KeyPassphrase langsung.
+          final preShared = wlanConfig?['PreSharedKey']?['1']?['KeyPassphrase']
+              ?['_value'] as String?;
+          final direct = wlanConfig?['KeyPassphrase']?['_value'] as String?;
+          wifiPassword = (preShared != null && preShared.isNotEmpty)
+              ? preShared
+              : (direct != null && direct.isNotEmpty
+                  ? direct
+                  : 'Tidak dapat diambil');
         } catch (_) {}
         return {
           'success': true,

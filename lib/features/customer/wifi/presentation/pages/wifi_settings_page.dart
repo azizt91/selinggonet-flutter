@@ -148,7 +148,17 @@ class _WifiSettingsPageState extends ConsumerState<WifiSettingsPage> {
           final lanDevice = device['InternetGatewayDevice']?['LANDevice']?['1'];
           final wlanConfig = lanDevice?['WLANConfiguration']?['1'];
           final preSharedKey = wlanConfig?['PreSharedKey']?['1'];
-          wifiPassword = preSharedKey?['KeyPassphrase']?['_value'] ?? 'Tidak dapat diambil';
+          // Sebagian modem (mis. Totolink N355RT) melaporkan
+          // PreSharedKey.1.KeyPassphrase kosong sesudah password diganti
+          // lewat TR-069; password aktifnya ada di KeyPassphrase langsung.
+          final preShared =
+              preSharedKey?['KeyPassphrase']?['_value'] as String?;
+          final direct = wlanConfig?['KeyPassphrase']?['_value'] as String?;
+          wifiPassword = (preShared != null && preShared.isNotEmpty)
+              ? preShared
+              : (direct != null && direct.isNotEmpty
+                  ? direct
+                  : 'Tidak dapat diambil');
         } catch (e) {
           print('Could not find KeyPassphrase in device data: $e');
         }

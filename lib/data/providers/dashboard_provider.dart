@@ -59,6 +59,31 @@ final allCustomersProvider = FutureProvider.autoDispose((ref) async {
   return repository.getAllCustomers(filter: filter, searchTerm: search);
 });
 
+// Hitungan modem Up/Down dari Netwatch MikroTik (admin saja).
+// Data basi >3 menit tidak dihitung sebagai Down.
+final netwatchCountsProvider = FutureProvider.autoDispose((ref) async {
+  final supabase = ref.watch(supabaseClientProvider);
+  final rows = await supabase
+      .from('profiles')
+      .select('netwatch_status, netwatch_updated_at')
+      .eq('role', 'USER')
+      .eq('status', 'AKTIF');
+  var up = 0, down = 0;
+  var stale = true;
+  final freshAfter = DateTime.now().subtract(const Duration(minutes: 3));
+  for (final r in rows as List) {
+    final t = r['netwatch_updated_at'] != null
+        ? DateTime.parse(r['netwatch_updated_at'] as String)
+        : null;
+    if (t != null && t.isAfter(freshAfter)) {
+      stale = false;
+      if (r['netwatch_status'] == 'up') up++;
+      if (r['netwatch_status'] == 'down') down++;
+    }
+  }
+  return (up: up, down: down, stale: stale);
+});
+
 // Customer Detail Provider
 final customerDetailProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, customerId) async {
   final repository = ref.watch(dashboardRepositoryProvider);

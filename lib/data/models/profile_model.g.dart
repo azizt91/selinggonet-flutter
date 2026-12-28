@@ -35,13 +35,16 @@ class ProfileModelAdapter extends TypeAdapter<ProfileModel> {
       latitude: fields[15] as double?,
       longitude: fields[16] as double?,
       email: fields[17] as String?,
+      netwatchStatus: fields[19] as String?,
+      netwatchSince: fields[20] as DateTime?,
+      netwatchUpdatedAt: fields[21] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, ProfileModel obj) {
     writer
-      ..writeByte(18)
+      ..writeByte(21)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -77,7 +80,13 @@ class ProfileModelAdapter extends TypeAdapter<ProfileModel> {
       ..writeByte(16)
       ..write(obj.longitude)
       ..writeByte(17)
-      ..write(obj.email);
+      ..write(obj.email)
+      ..writeByte(19)
+      ..write(obj.netwatchStatus)
+      ..writeByte(20)
+      ..write(obj.netwatchSince)
+      ..writeByte(21)
+      ..write(obj.netwatchUpdatedAt);
   }
 
   @override

@@ -62,6 +62,16 @@ class ProfileModel extends HiveObject {
   @HiveField(18)
   final PackageModel? package;
 
+  // Status Netwatch MikroTik (admin saja): 'up' / 'down' / null
+  @HiveField(19)
+  final String? netwatchStatus;
+
+  @HiveField(20)
+  final DateTime? netwatchSince;
+
+  @HiveField(21)
+  final DateTime? netwatchUpdatedAt;
+
   ProfileModel({
     required this.id,
     this.idpl,
@@ -82,6 +92,9 @@ class ProfileModel extends HiveObject {
     this.longitude,
     this.email,
     this.package,
+    this.netwatchStatus,
+    this.netwatchSince,
+    this.netwatchUpdatedAt,
   });
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
@@ -113,6 +126,13 @@ class ProfileModel extends HiveObject {
       package: json['packages'] != null
           ? PackageModel.fromJson(json['packages'] as Map<String, dynamic>)
           : null,
+      netwatchStatus: json['netwatch_status'] as String?,
+      netwatchSince: json['netwatch_since'] != null
+          ? DateTime.parse(json['netwatch_since'] as String)
+          : null,
+      netwatchUpdatedAt: json['netwatch_updated_at'] != null
+          ? DateTime.parse(json['netwatch_updated_at'] as String)
+          : null,
     );
   }
 
@@ -136,6 +156,9 @@ class ProfileModel extends HiveObject {
       'latitude': latitude,
       'longitude': longitude,
       'email': email,
+      'netwatch_status': netwatchStatus,
+      'netwatch_since': netwatchSince?.toIso8601String(),
+      'netwatch_updated_at': netwatchUpdatedAt?.toIso8601String(),
     };
   }
 
@@ -182,6 +205,13 @@ class ProfileModel extends HiveObject {
   bool get isAdmin => role == 'ADMIN';
   bool get isUser => role == 'USER';
   bool get isActive => status == 'AKTIF';
+
+  /// Status Netwatch masih segar (<3 menit). Basi = tidak diketahui,
+  /// bukan Down palsu.
+  bool get netwatchFresh => netwatchUpdatedAt != null &&
+      DateTime.now().difference(netwatchUpdatedAt!).inMinutes < 3;
+  bool get netwatchUp => netwatchFresh && netwatchStatus == 'up';
+  bool get netwatchDown => netwatchFresh && netwatchStatus == 'down';
   
   // Computed properties for compatibility
   String get generatedEmail => '${idpl ?? id}@selinggonet.com'; // Generated email

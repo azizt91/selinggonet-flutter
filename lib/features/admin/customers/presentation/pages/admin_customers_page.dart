@@ -306,21 +306,53 @@ class _AdminCustomersPageState extends ConsumerState<AdminCustomersPage> {
                 ],
               ),
             ),
-            // Status Badge
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: isActive ? const Color(0xFF22C55E) : const Color(0xFFEF4444),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(
-                isActive ? 'Aktif' : 'Cabut',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
-              ),
+            // Status Badge + badge Up/Down Netwatch (admin saja)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: isActive ? const Color(0xFF22C55E) : const Color(0xFFEF4444),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    isActive ? 'Aktif' : 'Cabut',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
+                  ),
+                ),
+                if (isActive) ...[
+                  const SizedBox(height: 4),
+                  _netwatchBadge(customer),
+                ],
+              ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  // Badge Up/Down dari Netwatch MikroTik. Data basi >3 menit = abu-abu.
+  Widget _netwatchBadge(dynamic customer) {
+    final bool up = customer.netwatchUp == true;
+    final bool down = customer.netwatchDown == true;
+    final bg = up
+        ? const Color(0xFFD1FAE5)
+        : down
+            ? const Color(0xFFFEE2E2)
+            : const Color(0xFFF3F4F6);
+    final fg = up
+        ? const Color(0xFF047857)
+        : down
+            ? const Color(0xFFB91C1C)
+            : const Color(0xFF6B7280);
+    final label = up ? '● Up' : down ? '● Down' : '● ?';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+      child: Text(label,
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
     );
   }
 

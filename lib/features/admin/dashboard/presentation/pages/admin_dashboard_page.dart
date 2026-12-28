@@ -39,7 +39,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         body: Column(children: [
           _header(user, month, year),
           Expanded(child: RefreshIndicator(
-            onRefresh: () async { ref.invalidate(dashboardStatsProvider); ref.invalidate(dashboardChartsProvider); },
+            onRefresh: () async { ref.invalidate(dashboardStatsProvider); ref.invalidate(dashboardChartsProvider); ref.invalidate(netwatchCountsProvider); },
             child: ListView(padding: EdgeInsets.zero, children: [
               Padding(padding: const EdgeInsets.all(16), child: stats.when(
                 data: (s) => _statsCards(context, s),
@@ -138,6 +138,14 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         const SizedBox(width: 8),
         Expanded(child: _smallCard('Pelanggan Tdk Aktif', s.inactiveCustomers.toString(), Icons.person_off, [const Color(0xFF614385), const Color(0xFF516395)], () => ctx.push('/admin/customers?status=NONAKTIF'))),
       ])),
+      const SizedBox(height: 8),
+      // Row Netwatch: Modem Up / Down (admin saja)
+      const SizedBox(height: 8),
+      ref.watch(netwatchCountsProvider).when(
+        data: (nw) => _smallCard('Modem Up / Down', nw.stale ? '—' : '${nw.up} / ${nw.down}', Icons.router, [const Color(0xFF0f766e), const Color(0xFF134e4a)], () => ctx.push('/admin/customers?status=AKTIF')),
+        loading: () => _smallCard('Modem Up / Down', '…', Icons.router, [const Color(0xFF0f766e), const Color(0xFF134e4a)], () {}),
+        error: (_, __) => _smallCard('Modem Up / Down', '—', Icons.router, [const Color(0xFF0f766e), const Color(0xFF134e4a)], () {}),
+      ),
       const SizedBox(height: 8),
       // Row 3: Belum Bayar & Lunas
       IntrinsicHeight(child: Row(children: [

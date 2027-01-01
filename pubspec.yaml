@@ -77,7 +77,7 @@ dependencies:
   mobile_scanner: ^5.1.1
 
   # Image
-  image_cropper: ^7.0.0
+  image_cropper: ^8.0.2
   photo_view: ^0.15.0
 
   # Color Picker

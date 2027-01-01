@@ -55,8 +55,8 @@ dependencies:
 
   # Notifications
   flutter_local_notifications: ^17.1.2
-  firebase_core: 3.8.1
-  firebase_messaging: 15.1.8
+  firebase_core: ^3.8.1
+  firebase_messaging: ^15.2.0
 
   # Biometric
   local_auth: ^2.2.0
@@ -84,9 +84,6 @@ dependencies:
   flutter_colorpicker: ^1.1.0
 
 
-
-dependency_overrides:
-  firebase_core_platform_interface: ^5.4.2
 
 dev_dependencies:
   flutter_test:

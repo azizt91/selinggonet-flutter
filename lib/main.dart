@@ -8,6 +8,7 @@ import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
 import 'core/services/hive_service.dart';
+import 'data/services/push_notification_service.dart';
 
 void main() async {
   // Catch all errors and display them
@@ -57,6 +58,14 @@ void main() async {
     print('❌ [MAIN] Supabase init failed: $e');
     print('Stack: $stack');
     initError = 'Supabase init failed: $e';
+  }
+
+  // Push notification Firebase (admin: pelanggan down/up)
+  try {
+    await PushNotificationService.init();
+    print('✅ [MAIN] Push notification initialized');
+  } catch (e) {
+    print('⚠️ [MAIN] Push notification init failed: $e');
   }
 
   print('🎯 [MAIN] Running app...');

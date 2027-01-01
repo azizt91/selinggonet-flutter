@@ -142,7 +142,7 @@ class _AdminCustomersPageState extends ConsumerState<AdminCustomersPage> {
                         style: const TextStyle(fontSize: 16, color: Color(0xFF110E1B)),
                         cursorColor: const Color(0xFF625095),
                         decoration: const InputDecoration(
-                          hintText: 'Cari pelanggan...',
+                          hintText: 'Cari pelanggan / down / up...',
                           hintStyle: TextStyle(color: Color(0xFF625095), fontSize: 16),
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,

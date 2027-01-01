@@ -247,11 +247,17 @@ class DashboardRepository {
     String searchTerm = '',
   }) async {
     try {
+      // Kata kunci khusus: ketik "down" atau "up" untuk menyaring
+      // pelanggan berdasarkan status Netwatch MikroTik.
+      final keyword = searchTerm.trim().toLowerCase();
+      final netwatchKeyword =
+          (keyword == 'down' || keyword == 'up') ? keyword : null;
+
       final response = await _supabase.rpc(
         'get_all_customers',
         params: {
           'p_filter': filter,
-          'p_search_term': searchTerm,
+          'p_search_term': netwatchKeyword != null ? '' : searchTerm,
         },
       );
 
@@ -259,9 +265,18 @@ class DashboardRepository {
         return [];
       }
 
-      return (response as List)
+      var customers = (response as List)
           .map((e) => ProfileModel.fromJson(e as Map<String, dynamic>))
           .toList();
+
+      if (netwatchKeyword != null) {
+        customers = customers
+            .where((c) => netwatchKeyword == 'down'
+                ? c.netwatchDown
+                : c.netwatchUp)
+            .toList();
+      }
+      return customers;
     } catch (e) {
       throw Exception('Failed to fetch customers: $e');
     }

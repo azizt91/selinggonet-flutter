@@ -85,6 +85,9 @@ dependencies:
 
 
 
+dependency_overrides:
+  firebase_core_platform_interface: ^5.4.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
